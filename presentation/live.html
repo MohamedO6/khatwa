@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khatwa live session</title>
+  <link rel="icon" href="./icon.svg">
+</head>
+<body class="live">
+  <canvas id="stage" aria-label="A 3D person copying the movement that the phone recognizes"></canvas>
+  <form id="connect">
+    <h1>Follow a session live</h1>
+    <label for="code">Code on the phone</label>
+    <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+    <button>Connect</button>
+    <p id="problem" role="alert"></p>
+  </form>
+  <main id="copy" aria-live="polite" hidden></main>
+  <button id="guard" aria-pressed="false" hidden>Ring when the person gets up</button>
+  <section id="goals" aria-label="Goals" hidden></section>
+  <section id="history" aria-label="Session so far" hidden></section>
+  <script type="module" src="/src/live.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your phone knows what you are doing</title>
+  <meta name="description" content="Recognizing six human activities from phone motion sensors. CIE 317 Machine Learning, Zewail City for Science and Technology.">
+  <link rel="icon" href="/icon.svg">
+</head>
+<body>
+  <canvas id="stage" aria-label="A 3D person moving, with the signal recorded by a phone in the pocket"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <main id="copy" aria-live="polite"></main>
+  <div id="recordings" hidden></div>
+  <nav id="activities" aria-label="Activity" hidden></nav>
+  <nav id="progress" aria-label="Parts of the presentation"></nav>
+  <section id="backup" aria-label="Detailed results" hidden></section>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
