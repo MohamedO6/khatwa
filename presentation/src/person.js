@@ -9,10 +9,10 @@ export const TREAD = 0.29, RISE = 0.17;
 
 // stride: ground covered by two steps, rise: height gained by two steps, stance: share of time a foot is down.
 const MOVES = {
-  wlk: { stride: 1.22, rise: 0, stance: 0.62, reach: 0.33, lift: 0.1, kick: 0.05, hip: 0.85, bounce: 0.02, lean: 0.05, swing: 0.5, elbow: 0.35, rate: 1.65 },
-  jog: { stride: 2.05, rise: 0, stance: 0.36, reach: 0.27, lift: 0.16, kick: 0.34, hip: 0.83, bounce: 0.045, lean: 0.17, swing: 0.85, elbow: 1.6, rate: 2.6 },
-  ups: { stride: 2 * TREAD, rise: 2 * RISE, stance: 0.62, reach: 0.24, lift: 0.17, kick: 0.05, hip: 0.86, bounce: 0.015, lean: 0.16, swing: 0.4, elbow: 0.5, rate: 1.65 },
-  dws: { stride: 2 * TREAD, rise: -2 * RISE, stance: 0.62, reach: 0.2, lift: 0.1, kick: 0.03, hip: 0.82, bounce: 0.02, lean: -0.02, swing: 0.32, elbow: 0.45, rate: 1.7 },
+  wlk: { stride: 1.22, rise: 0, stance: 0.62, reach: 0.33, lift: 0.1, kick: 0.05, hip: 0.85, bounce: 0.008, lean: 0.05, swing: 0.5, elbow: 0.35, rate: 1.65 },
+  jog: { stride: 2.05, rise: 0, stance: 0.36, reach: 0.27, lift: 0.16, kick: 0.34, hip: 0.83, bounce: 0.02, lean: 0.17, swing: 0.85, elbow: 1.6, rate: 2.6 },
+  ups: { stride: 2 * TREAD, rise: 2 * RISE, stance: 0.62, reach: 0.24, lift: 0.17, kick: 0.05, hip: 0.86, bounce: 0.005, lean: 0.16, swing: 0.4, elbow: 0.5, rate: 1.65 },
+  dws: { stride: 2 * TREAD, rise: -2 * RISE, stance: 0.62, reach: 0.2, lift: 0.1, kick: 0.03, hip: 0.82, bounce: 0.005, lean: -0.02, swing: 0.32, elbow: 0.45, rate: 1.7 },
 };
 
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -34,13 +34,12 @@ function walkingFoot(move, phase) {
   return { x: x + 0.05 * heel, y: slope * x + lift + 0.08 * heel, pitch: -0.75 * heel - move.kick * 2.2 * Math.sin(Math.PI * done) + 0.22 * smooth(Math.max(0, done * 3 - 2)) * (move.rise ? 0 : 1) };
 }
 
-function targets(id, phase, time) {
+function targets(id, phase) {
   if (id === "sit") {
     return { hip: 0.42, lean: -0.06, feet: [{ x: 0.42, y: 0, pitch: 0 }, { x: 0.36, y: 0, pitch: 0 }], arms: [0.62, 0.62], elbows: [1.0, 1.0], twist: 0 };
   }
   if (id === "std") {
-    const sway = Math.sin(time * 0.9) * 0.012;
-    return { hip: 0.862, lean: sway, feet: [{ x: 0.03, y: 0, pitch: 0 }, { x: -0.03, y: 0, pitch: 0 }], arms: [0.04, 0.04], elbows: [0.14, 0.14], twist: 0 };
+    return { hip: 0.862, lean: 0, feet: [{ x: 0.03, y: 0, pitch: 0 }, { x: -0.03, y: 0, pitch: 0 }], arms: [0.04, 0.04], elbows: [0.14, 0.14], twist: 0 };
   }
   const move = MOVES[id];
   const feet = [walkingFoot(move, phase), walkingFoot(move, wrap(phase + 0.5))];
@@ -56,12 +55,12 @@ function targets(id, phase, time) {
 }
 
 /** Mix the positions of several activities so the person changes smoothly from one to the next. */
-function mixTargets(weights, phase, time) {
+function mixTargets(weights, phase) {
   const result = { hip: 0, lean: 0, twist: 0, feet: [{ x: 0, y: 0, pitch: 0 }, { x: 0, y: 0, pitch: 0 }], arms: [0, 0], elbows: [0, 0] };
   for (const { id } of ACTIVITIES) {
     const weight = weights[id];
     if (weight < 0.001) continue;
-    const one = targets(id, phase, time);
+    const one = targets(id, phase);
     for (const key of ["hip", "lean", "twist"]) result[key] += weight * one[key];
     for (const side of [0, 1]) {
       for (const key of ["x", "y", "pitch"]) result.feet[side][key] += weight * one.feet[side][key];
@@ -122,10 +121,10 @@ export class Person {
     this.group.add(this.phone);
   }
 
-  update(weights, phase, time) {
-    const pose = mixTargets(weights, phase, time);
+  update(weights, phase) {
+    const pose = mixTargets(weights, phase);
     for (const side of [0, 1]) {
-      pose.arms[side] += (2.5 + 0.2 * Math.sin(time * 14 + side * 2) - pose.arms[side]) * this.raise;
+      pose.arms[side] += (2.5 - pose.arms[side]) * this.raise;
       pose.elbows[side] += (0.35 - pose.elbows[side]) * this.raise;
     }
     const hip = new THREE.Vector3(0, pose.hip + ANKLE, 0);

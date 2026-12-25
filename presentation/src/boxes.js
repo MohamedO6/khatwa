@@ -171,7 +171,7 @@ export function wall({ actual, predicted }, laneX, turns = 0) {
 // Where each kind of feature sits in the list of 323.
 export const FEATURE_GROUPS = [
   { name: "Size", parts: [[0, 52]] }, { name: "Rhythm", parts: [[52, 92], [209, 263]] }, { name: "Shape", parts: [[132, 209]] },
-  { name: "Memory (AR)", parts: [[92, 132], [263, 293]] }, { name: "ARIMA", parts: [[293, 323]] },
+  { name: "AR", parts: [[92, 132], [263, 293]] }, { name: "ARIMA", parts: [[293, 323]] },
 ].map((group) => ({ ...group, places: group.parts.flatMap(([from, to]) => Array.from({ length: to - from }, (_, i) => from + i)) }));
 
 /** The real values of the 323 features of one window. Tall and dark means far from the average window. */
@@ -204,7 +204,7 @@ export function featureGrid(values) {
   return layout;
 }
 
-/** A word or a number built from boxes. The boxes breathe a little, so it never looks like a picture. */
+/** A word or a number built from boxes. */
 export function boxText(text, { x, y, height, rows = 30, color = inkColor }) {
   const canvas = document.createElement("canvas");
   const pen = canvas.getContext("2d", { willReadFrequently: true });
@@ -225,15 +225,14 @@ export function boxText(text, { x, y, height, rows = 30, color = inkColor }) {
       if (pixels[(row * canvas.width + column) * 4 + 3] > 120) cells.push([x + (column - canvas.width / 2) * cell, y + (rows - row) * cell]);
     }
   }
-  const layout = (boxes, time) => {
+  const layout = (boxes) => {
     cells.forEach(([left, top], i) => {
-      const depth = 0.4 + 0.22 * Math.sin(time * 2.2 - left * 1.6 + top);
+      const depth = 0.45;
       boxes.set(i, left, top, depth / 2, cell * 0.9, cell * 0.9, depth, color);
       boxes.delay[i] = (i % 97) / 97;
     });
     boxes.hideFrom(cells.length);
   };
-  layout.live = true;
   return layout;
 }
 

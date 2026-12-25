@@ -9,7 +9,7 @@ const SAMPLES = 256, RATE = 50;
 /** 0: rings from the pocket, 1: two mirrored sets of light bands, 2: bands that rise. */
 export const LIGHT = { rings: 0, mirror: 1, rise: 2 };
 
-/** Rings that leave the phone in the pocket. Their darkness is the recorded signal itself: far away means longer ago. */
+/** Rings around the person. Their darkness is a piece of the recorded signal. They stand still, so the words in front stay easy to read. */
 export class Rings {
   constructor(background) {
     this.signal = new THREE.DataTexture(new Float32Array(SAMPLES), SAMPLES, 1, THREE.RedFormat, THREE.FloatType);
@@ -40,12 +40,16 @@ export class Rings {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -10;
     this.point = new THREE.Vector3();
+    this.fresh = true;       // true: take a new piece of the signal
   }
 
-  update(read, phone, camera) {
-    for (let i = 0; i < SAMPLES; i++) this.signal.image.data[i] = Math.tanh(read(i) / 90);
-    this.signal.needsUpdate = true;
-    phone.getWorldPosition(this.point).project(camera);
+  update(read, person, camera) {
+    if (this.fresh) {
+      for (let i = 0; i < SAMPLES; i++) this.signal.image.data[i] = Math.tanh(read(i) / 90);
+      this.signal.needsUpdate = true;
+      this.fresh = false;
+    }
+    this.point.copy(person.position).add({ x: 0, y: 0.8 * person.scale.y, z: 0 }).project(camera);
     this.uniforms.center.value.set(this.point.x / 2 + 0.5, this.point.y / 2 + 0.5);
     this.uniforms.aspect.value = camera.aspect;
   }
@@ -117,7 +121,7 @@ export class BigPhone {
 
   update(read, { name, ground }, time) {
     if (!this.group.visible) return;
-    this.group.rotation.set(Math.sin(time * 0.7) * 0.04, -0.34 + Math.sin(time * 0.5) * 0.1, -0.03);
+    this.group.rotation.set(0, -0.2, 0);
     if (time - this.last < 1 / 30) return;
     this.last = time;
     const { pen } = this;
@@ -128,8 +132,8 @@ export class BigPhone {
     pen.fillStyle = INK;
     pen.font = '900 158px "Big Shoulders Variable"';
     pen.fillText(name, 34, 205, 446);
-    pen.font = '800 50px "Archivo Variable"';
-    pen.fillText("Movement", 36, 372);
+    pen.font = '800 80px "Archivo Variable"';
+    pen.fillText("Movement", 32, 388);
     pen.lineWidth = 13;
     pen.lineJoin = "round";
     pen.strokeStyle = INK;
@@ -138,14 +142,14 @@ export class BigPhone {
     for (let i = 0; i < 170; i++) top = Math.max(top, Math.abs(read(i)));
     this.top += (top - this.top) * (top > this.top ? 1 : 0.05);
     pen.beginPath();
-    for (let i = 0; i < 170; i++) pen.lineTo(486 - i * 2.7, 510 - (read(i) / this.top) * 105);
+    for (let i = 0; i < 170; i++) pen.lineTo(486 - i * 2.7, 528 - (read(i) / this.top) * 100);
     pen.stroke();
-    pen.fillText("Rhythm", 36, 700);
+    pen.fillText("Rhythm", 32, 724);
     const now = rhythms(read), strongest = Math.max(6, ...now);
     now.forEach((value, i) => {
-      this.bars[i] += (value / strongest - this.bars[i]) * 0.25;
+      this.bars[i] += (value / strongest - this.bars[i]) * 0.08;
       pen.fillStyle = this.bars[i] > 0.6 ? INK : ground;
-      const height = 8 + this.bars[i] * 215;
+      const height = 8 + this.bars[i] * 200;
       pen.fillRect(36 + i * 11.1, 985 - height, 8.5, height);
     });
     this.texture.needsUpdate = true;
@@ -172,7 +176,7 @@ export class Stream {
     phone.getWorldPosition(this.start);
     this.end.copy(big.position).add({ x: -0.62, y: 0.1, z: 0 });
     for (let i = 0; i < this.count; i++) {
-      const t = (i / this.count + time * 0.35) % 1;
+      const t = (i / this.count + time * 0.15) % 1;
       this.dummy.position.lerpVectors(this.start, this.end, t);
       this.dummy.position.y += Math.sin(Math.PI * t) * this.arc;
       this.dummy.position.z += 0.25;
@@ -212,13 +216,12 @@ export class Crowd {
 
   update(time) {
     if (!this.group.visible) return;
-    this.people.forEach(({ x, z, wave = 0 }, i) => {
+    this.people.forEach(({ x, z }, i) => {
       const t = Math.min(1, Math.max(0, (time - this.started - 0.5 - i * 0.035) / 0.5));
       const fall = (1 - t) ** 2 * 3;
-      const hop = t === 1 ? Math.max(0, Math.sin(time * 3 - i * 0.55)) ** 6 * (0.05 + wave * 0.16) : 0;
       const scale = t > 0 ? this.size : 0.0001;
       this.dummy.scale.setScalar(scale);
-      this.dummy.position.set(x, (0.255 + hop) * this.size + fall, z);
+      this.dummy.position.set(x, 0.255 * this.size + fall, z);
       this.dummy.updateMatrix();
       this.bodies.setMatrixAt(i, this.dummy.matrix);
       this.dummy.position.y += 0.37 * this.size;
@@ -268,13 +271,13 @@ export class Ballots {
       story.to(cube.scale, { x: 1, y: 1, z: 1, duration: 0.25 }, at)
         .to(cube.position, { x, duration: 0.85, ease: "none" }, at)
         .to(cube.position, { y: startY + 0.7, duration: 0.4, ease: "power2.out" }, at)
-        .to(cube.position, { y: 0.31 + i * 0.64, duration: 0.45, ease: "bounce.out" }, at + 0.4);
+        .to(cube.position, { y: 0.31 + i * 0.64, duration: 0.45, ease: "power2.in" }, at + 0.4);
     });
     const lost = colors.findIndex((color) => color !== winner);
     if (lost < 0) return;
     story.to(this.cubes[lost].position, { x: x - 0.74, z: 0.55, duration: 0.6, ease: "power2.out" }, 1.9)
       .to(this.cubes[lost].rotation, { y: 1.1, duration: 0.6 }, 1.9);
-    this.cubes.forEach((cube, i) => { if (i > lost) story.to(cube.position, { y: 0.31 + (i - 1) * 0.64, duration: 0.4, ease: "bounce.out" }, 2.05); });
+    this.cubes.forEach((cube, i) => { if (i > lost) story.to(cube.position, { y: 0.31 + (i - 1) * 0.64, duration: 0.4, ease: "power2.in" }, 2.05); });
   }
 }
 

@@ -165,8 +165,8 @@ class Warehouse {
 
   update(delta, time) {
     if (!this.group.visible) return;
-    this.beams.rotation.y = time * 5;
-    for (const actor of this.gang) actor.update(delta, time);
+    this.beams.rotation.y = time * 2;
+    for (const actor of this.gang) actor.update(delta);
   }
 }
 

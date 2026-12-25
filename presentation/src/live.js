@@ -5,12 +5,10 @@ import "./style.css";
 import { ACTIVITIES, NEUTRAL, indexOf } from "./activities.js";
 import { WINDOW, inkColor, wake } from "./boxes.js";
 import { BigPhone, Rings, Stream } from "./props.js";
-import { RidingText } from "./ridingText.js";
 import { beep } from "./sound.js";
 import { Actor, bounce, boxes, camera, renderer, scene, view } from "./stage.js";
 
 const byId = (id) => document.getElementById(id);
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RATE = 50;
 const OTHER = {
   waiting: { name: "Getting ready", line: "Put the phone in a front trouser pocket and move for a few seconds." },
@@ -20,7 +18,11 @@ const OTHER = {
 // ---------- The signal from the phone ----------
 let samples = [];
 let position = 0;          // the sample that is drawn now, a little behind the newest one
-const read = (i) => samples[Math.floor(position) - i] ?? 0;
+const read = (i) => {
+  // Between two samples, so the drawing glides instead of jumping.
+  const first = Math.floor(position) - i, value = samples[first] ?? 0;
+  return value + ((samples[first + 1] ?? value) - value) * (position % 1);
+};
 
 function addSamples(wave) {
   samples.push(...wave);
@@ -42,8 +44,7 @@ hero.become("std", 1.7, 0.01);
 const rings = new Rings(scene.background);
 const bigPhone = new BigPhone();
 const stream = new Stream();
-const riding = new RidingText();
-rings.uniforms.amount.value = 0.5;
+rings.uniforms.amount.value = 0.28;
 bigPhone.group.position.set(3.12, 1.95, 0.8);
 bigPhone.group.scale.setScalar(1.18);
 scene.add(rings.mesh, bigPhone.group, stream.mesh);
@@ -55,6 +56,7 @@ let look = { name: "Khatwa", ground: ACTIVITIES[0].ground };
 
 function setGround(color) {
   const { r, g, b } = new THREE.Color(color);
+  rings.fresh = true;
   for (const item of [scene.background, bounce.groundColor]) gsap.to(item, { r, g, b, duration: 0.6, overwrite: true });
   document.body.style.setProperty("--ground", color);
 }
@@ -71,8 +73,7 @@ function showActivity(id) {
   look = activity ?? { ...OTHER[id], ground: NEUTRAL };
   hero.become(activity ? id : "std", id === "jog" ? 2.6 : 1.7);
   setGround(look.ground);
-  byId("copy").innerHTML = `<div class="activity" data-ride>${look.name}</div><p>${look.line ?? ""}</p>`;
-  riding.attach(byId("copy"));
+  byId("copy").innerHTML = `<div class="activity">${look.name}</div><p>${look.line ?? ""}</p>`;
 }
 
 // ---------- The alarm ----------
@@ -82,7 +83,7 @@ function ring() {
   const notes = [];
   for (let i = 0; i < 5; i++) notes.push(960, 640);
   beep(notes);
-  gsap.fromTo("#guard", { rotation: -4 }, { rotation: 4, duration: 0.09, repeat: 21, yoyo: true, onComplete: () => gsap.set("#guard", { rotation: 0 }) });
+  gsap.fromTo("#guard", { backgroundColor: "#c00d0d", color: "#ffffff" }, { backgroundColor: "#ffffff", color: "#c00d0d", duration: 3, clearProps: "all" });
 }
 
 byId("guard").onclick = () => {
@@ -155,14 +156,13 @@ renderer.setAnimationLoop((now) => {
   last = now;
   time += delta;
   playSamples(delta);
-  hero.update(delta, time);
+  hero.update(delta);
   boxes.update(time);
   bigPhone.update(read, look, time);
   stream.update(hero.person.phone, bigPhone.group, time);
-  riding.update(read, hero.weights, time, calm);
-  camera.position.set(view.x + (calm ? 0 : Math.sin(time * 0.25) * 0.18), view.y, view.z);
+  camera.position.set(view.x, view.y, view.z);
   camera.lookAt(view.lookX, view.lookY, view.lookZ);
   camera.updateMatrixWorld();
-  rings.update(read, hero.person.phone, camera);
+  rings.update(read, hero.root, camera);
   renderer.render(scene, camera);
 });

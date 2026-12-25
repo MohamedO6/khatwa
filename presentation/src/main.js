@@ -5,7 +5,6 @@ import "./style.css";
 import { ACTIVITIES, NEUTRAL, indexOf } from "./activities.js";
 import { BACKUP } from "./backup.js";
 import { WINDOW, colorOf, featureGrid, inkColor, nothing, threeWakes, votes, wake, wall, boxText, columns, columnX, COLUMN, ROW, laneWakes } from "./boxes.js";
-import { RidingText } from "./ridingText.js";
 import { InsidePhone } from "./insidePhone.js";
 import { Glass } from "./glass.js";
 import { Actor, bounce, boxes, camera, floor, renderer, scene, view } from "./stage.js";
@@ -18,7 +17,6 @@ import walls from "./data/walls.json";
 import example from "./data/example.json";
 
 const byId = (id) => document.getElementById(id);
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RATE = 50, STEP = 64;
 
 const hero = new Actor();
@@ -65,7 +63,12 @@ class Player {
     this.position += delta * RATE;
     if (this.position >= this.recording.signal.length) this.position = WINDOW;
   }
-  read(i) { return this.recording.signal[Math.max(0, Math.floor(this.position) - i)] ?? 0; }
+  read(i) {
+    // Between two samples, so the drawing glides instead of jumping.
+    const { signal } = this.recording, at = Math.max(0, this.position - i), first = Math.floor(at);
+    const value = signal[first] ?? 0;
+    return value + ((signal[first + 1] ?? value) - value) * (at - first);
+  }
 }
 
 const player = new Player(find("P05", "wlk"));
@@ -99,9 +102,10 @@ function placeLabels() {
 // ---------- Moving between looks ----------
 function setGround(color) {
   const target = new THREE.Color(color);
+  rings.fresh = true;
   for (const item of [scene.background, bounce.groundColor]) gsap.to(item, { r: target.r, g: target.g, b: target.b, duration: 0.6, overwrite: true });
   document.body.style.setProperty("--ground", color);
-  gsap.to(rings.uniforms.amount, { value: color === "#ffffff" ? 0 : 0.5, duration: 0.6, overwrite: true });
+  gsap.to(rings.uniforms.amount, { value: color === "#ffffff" ? 0 : 0.28, duration: 0.6, overwrite: true });
 }
 
 function moveCamera(x, y, z, lookX, lookY, lookZ = 0, duration = 1.5) {
@@ -131,7 +135,7 @@ function placeCast(i, id, x, y, z, { scale = 1, turn = 0, spiral = false, stairs
   root.visible = true;
   root.position.set(x, y, z);
   root.rotation.y = turn;
-  gsap.fromTo(root.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: mirror ? -scale : scale, y: scale, z: scale, duration: 0.7, delay: 0.25 + i * 0.09, ease: "back.out(1.5)", overwrite: true });
+  gsap.fromTo(root.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: mirror ? -scale : scale, y: scale, z: scale, duration: 0.7, delay: 0.25 + i * 0.09, ease: "power3.out", overwrite: true });
 }
 
 function clearProps() {
@@ -150,11 +154,9 @@ function setLight(shape) { rings.uniforms.shape.value = shape; }
 function showBigPhone(x, y) {
   bigPhone.group.visible = true;
   bigPhone.group.position.set(x, y, 0.8);      // in front of the stairs
-  gsap.fromTo(bigPhone.group.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 1.18, y: 1.18, z: 1.18, duration: 0.9, delay: 0.3, ease: "back.out(1.4)", overwrite: true });
+  gsap.fromTo(bigPhone.group.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 1.18, y: 1.18, z: 1.18, duration: 0.9, delay: 0.3, ease: "power3.out", overwrite: true });
 }
 
-const riding = new RidingText();
-const shake = { size: 0 };
 let seconds = 0;
 let current = { part: 0, step: 0 };
 let cycle = null;        // the timer that changes the activity by itself
@@ -186,9 +188,8 @@ function describe(id) {
   const activity = ACTIVITIES[indexOf(id)];
   
   const still = id === "sit" || id === "std";
-  const line = still ? "Almost flat. The angle of the thigh tells sitting from standing." : `Main rhythm: ${recording.stepsPerSecond.toFixed(1)} times per second. Highest peak: ${peak(recording)} g.`;
-  byId("copy").innerHTML = `<div class="activity" data-ride>${activity.name}</div><p>${line}</p>`;
-  riding.attach(byId("copy"));
+  const line = still ? "Almost flat.<br>The angle of the thigh tells sitting from standing." : `Main rhythm: ${recording.stepsPerSecond.toFixed(1)} times per second.<br>Highest peak: ${peak(recording)} g.`;
+  byId("copy").innerHTML = `<div class="activity">${activity.name}</div><p>${line}</p>`;
 }
 
 function showWall(name, turns, options) {
@@ -206,12 +207,6 @@ function showThree(names) {
   setLabels(names.map((name, row) => ({ html: name, x: -4.3, y: ROW.base(row) + 0.72, className: "name" })));
 }
 
-/** Look at one lane first, then pull back to all six. */
-function lookAtLane(i) {
-  gsap.timeline({ id: "lane" }).add(() => moveCamera(Lanes.x(i) + 0.2, 1.5, 5.4, Lanes.x(i) + 0.75, 1.5, 0, 1.4), 0.3)
-    .add(() => moveCamera(0, 1.9, 10.6, 0, 1.55, 0, 1.6), 4.6);
-}
-
 const VIEWS = {
   person() {
     // The first lane is the hero, so the camera can later enter the phone in this pocket.
@@ -224,7 +219,7 @@ const VIEWS = {
     boxes.show(laneWake, seconds);
   },
   explore() {
-    placeHero(1.15, 0, { scale: 1.2 });
+    placeHero(1.15, 0);
     moveCamera(-1.0, 2.0, 9.8, -0.35, 1.7);
     showBigPhone(3.12, 1.95);
     if (boxes.layout !== liveWake) boxes.show(liveWake, seconds);
@@ -246,7 +241,7 @@ const VIEWS = {
   walking() {
     placeHero(0, 0, { visible: false });
     // The public dataset: 18 people to learn from and 6 people kept for the test.
-    crowd.show(Array.from({ length: 24 }, (_, i) => ({ x: 1.35 + (i % 6) * 0.45, z: -1.5 + Math.floor(i / 6) * 0.75, color: i < 18 ? "#ffffff" : "#0d0a12", wave: i < 18 ? 0 : 1 })), seconds, 1.15);
+    crowd.show(Array.from({ length: 24 }, (_, i) => ({ x: 1.35 + (i % 6) * 0.45, z: -1.5 + Math.floor(i / 6) * 0.75, color: i < 18 ? "#ffffff" : "#0d0a12" })), seconds, 1.15);
     setLabels([{ html: "18 people to learn from", x: 2.5, y: 1.4, z: -1.5, className: "big" }, { html: "6 new people to test it", x: 2.4, y: -0.1, z: 1.0, className: "big" }], 1.5);
     moveCamera(-0.6, 1.75, 9.6, -0.55, 1.5);
     setActivity("wlk");
@@ -257,7 +252,6 @@ const VIEWS = {
     placeHero(0, 0, { visible: false });
     moveCamera(0, 1.9, 10.6, 0, 1.55);
     showWall("frozen", 0, { duration: 1.2, spread: 1.0 });
-    lookAtLane(0);
   },
   features() {
     setGround(ACTIVITIES[indexOf("std")].ground);
@@ -296,10 +290,11 @@ const VIEWS = {
     climbs.forEach((arrow, i) => { arrow.visible = true; arrow.position.set(i ? 4.25 : -4.25, 1.5, 0.6); });
     setLight(LIGHT.mirror);
     moveCamera(-0.3, 5.2, 11.2, 0, 1.55);
-    setLabels([{ html: "Going up<b>turns one way</b>", x: -2.2, y: 0.02, z: 1.75 }, { html: "Going down<b>turns the other</b>", x: 2.2, y: 0.02, z: 1.75 }]);
+    setLabels([{ html: "Up: turns one way", x: -2.2, y: 0.02, z: 1.75, className: "big" }, { html: "Down: turns the other", x: 2.2, y: 0.02, z: 1.75, className: "big" }]);
   },
   inside() {
     lanes.show(-2.4);
+    hero.become("std", 1.7, 0.3);      // he stands still while the camera enters his phone
     for (const { root } of cast.slice(1)) root.visible = true;
     const arrive = () => {
       hero.root.visible = false;
@@ -348,7 +343,6 @@ const VIEWS = {
     placeHero(0, 0, { visible: false });
     moveCamera(0, 1.9, 10.6, 0, 1.55);
     showWall("after", 1, { duration: 0.8, spread: 2.8 });
-    gsap.timeline({ id: "lane" }).add(() => moveCamera(0, 1.8, 10.2, 0, 1.58, 0, 1.6), 3.6);
   },
   climb() {
     const scores = [0.65, 0.87, 0.91, 0.92];        // report: average over the four people
@@ -359,7 +353,7 @@ const VIEWS = {
     hero.become("std", 1.8);
     moveCamera(-0.4, 2.5, 12.2, 0, 1.9);
     boxes.show(columns(scores), seconds, { duration: 0.9, spread: 1 });
-    setLabels(scores.map((score, i) => ({ html: `${["Public data only", "1 person added", "2 people added", "3 people added"][i]}<b>${score.toFixed(2)}</b>`, x: columnX(i, 4), y: 0.8, z: 0.5, className: "on-bar" })), 1.5);
+    setLabels(scores.map((score, i) => ({ html: `${["Public only", "+1 person", "+2 people", "+3 people"][i]}<b>${score.toFixed(2)}</b>`, x: columnX(i, 4), y: 0.8, z: 0.5, className: "on-bar" })), 1.5);
     gsap.killTweensOf(hero.root.position);
     const story = gsap.timeline({ id: "climb" }).to(hero.root.position, { x: columnX(0, 4), y: top(0), z: 0, duration: 1.4, ease: "power3.inOut" }).to({}, { duration: 0.7 });
     for (let i = 1; i < 4; i++) {
@@ -372,7 +366,7 @@ const VIEWS = {
     }
   },
   replay() {
-    placeHero(1.15, 0, { scale: 1.2 });
+    placeHero(1.15, 0);
     moveCamera(-1.0, 2.0, 9.8, -0.35, 1.7);
     showBigPhone(3.12, 1.95);
     boxes.show(liveWake, seconds);
@@ -391,11 +385,9 @@ const VIEWS = {
     warehouse.guard(PRISONER);
     showBigPhone(3.8, 1.75);
     stream.arc = 1.5;
-    setLabels([{ html: "Tied to a chair", x: PRISONER, y: -0.12, z: 0.6, className: "big" }, { html: "Playing cards", x: 0.72, y: -0.12, z: 0.6, className: "big" }], 1);
   },
   escape() {
     VIEWS.guarded();
-    setLabels([]);
     escape();
   },
   care() {
@@ -410,14 +402,13 @@ const VIEWS = {
     gsap.timeline({ id: "scene" })
       .add(() => { setActivity("std"); beep([660, 880, 1320], 0.16, "sine", 0.12); }, 2)
       .to(warehouse.stick.position, { x: 0.1, duration: 0.7 }, 2)
-      .to(warehouse.gang.map(({ person }) => person), { raise: (i) => [0.75, 1, 0.45][i], duration: 0.35, stagger: 0.12, ease: "back.out(2)" }, 2.7)
-      .to(warehouse.gang.map(({ root }) => root.position), { y: 0.22, duration: 0.22, stagger: 0.12, yoyo: true, repeat: 5, ease: "power2.out" }, 2.7);
+      .to(warehouse.gang.map(({ person }) => person), { raise: (i) => [0.75, 1, 0.45][i], duration: 0.6, stagger: 0.12, ease: "power2.out" }, 2.7);
   },
   end() {
     placeHero(1.35, 0, { scale: 1.3 });
     moveCamera(-0.6, 1.95, 9.8, -0.55, 1.55);
     // Four people were tested. The white figures are the many more we still need.
-    crowd.show(Array.from({ length: 40 }, (_, i) => ({ x: -4.35 + (i % 10) * 0.5 + (Math.floor(i / 10) % 2) * 0.27, z: 1.1 - Math.floor(i / 10) * 0.6, color: i < 4 ? "#0d0a12" : "#ffffff", wave: i < 4 ? 1 : 0 })), seconds);
+    crowd.show(Array.from({ length: 40 }, (_, i) => ({ x: -4.35 + (i % 10) * 0.5 + (Math.floor(i / 10) % 2) * 0.27, z: 1.1 - Math.floor(i / 10) * 0.6, color: i < 4 ? "#0d0a12" : "#ffffff" })), seconds);
     setActivity("std");
     boxes.show(boxText("?", { x: 3.0, y: 0.05, height: 2.3, rows: 26 }), seconds, { duration: 1.3, spread: 1 });
   },
@@ -435,8 +426,7 @@ function escape() {
   for (let i = 0; i < 5; i++) alarm.push(960, 640);
 
   const story = gsap.timeline({ id: "scene" })
-    .to(ropes.map((loop) => loop.rotation), { y: 0.16, duration: 0.09, yoyo: true, repeat: 9 }, 0.7)
-    .to(ropes.map((loop) => loop.position), { y: (i) => 0.03 + i * 0.05, duration: 0.45, stagger: 0.07, ease: "bounce.out" }, 1.7)
+    .to(ropes.map((loop) => loop.position), { y: (i) => 0.03 + i * 0.05, duration: 0.45, stagger: 0.07, ease: "power2.in" }, 1.7)
     .to(ropes.map((loop) => loop.scale), { x: 0.5, y: 0.5, duration: 0.45, stagger: 0.07 }, 1.7)
     // He stands up: the phone changes, and the alarm starts.
     .add(() => setActivity("std"), 2.3)
@@ -447,7 +437,6 @@ function escape() {
       setLabels([[-0.25, 0], [1.7, 0], [0.72, -0.85]].map(([x, z]) => ({ html: "!", x, y: 2.62, z, className: "name shock" })), 0);
     }, 3)
     .to(hands, { raise: 1, duration: 0.2 }, 3)
-    .to(gang.map(({ root }) => root.position), { y: 0.4, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" }, 3)
     // He runs out, and they run after him.
     .add(() => { setActivity("jog"); setLabels([]); stream.on = false; gang.forEach((man) => man.become("jog", 2.9, 0.3)); }, 4.3)
     .to(hero.root.rotation, { y: -Math.PI, duration: 0.3 }, 4.3)
@@ -492,9 +481,8 @@ const replay = {
     setGround(ground);
     
     const truth = ACTIVITIES[indexOf(this.activity)].name.toLowerCase();
-    byId("copy").innerHTML = `<div class="activity" data-ride>${name}</div><p><strong class="${right ? "right" : "wrong"}">${right ? "Correct" : "Different"}</strong>${right ? "The model never trained on this person." : `Model: ${name.toLowerCase()}. Our label: ${truth}.`}</p>`;
-    riding.attach(byId("copy"));
-  },
+    byId("copy").innerHTML = `<div class="activity">${name}</div><p><strong class="${right ? "right" : "wrong"}">${right ? "Correct" : "Different"}</strong>${right ? "The model never trained on this person." : `Our label: ${truth}.`}</p>`;
+    },
 };
 
 // ---------- Navigation ----------
@@ -509,10 +497,7 @@ function breakGlass() {
   gsap.timeline({ id: "glass", delay: 1.1 })
     .add(() => glass.break(seconds))
     .to(score, { value: 0.8, duration: 0.55, ease: "power2.in", onUpdate: () => (number.textContent = score.value.toFixed(2)) }, 0)
-    .fromTo(number, { y: 0 }, { y: innerHeight * 0.13, duration: 0.55, ease: "power2.in" }, 0)
-    .to(number, { y: innerHeight * 0.09, rotation: 7, duration: 0.18, ease: "power2.out" })
-    .to(number, { y: innerHeight * 0.11, rotation: 5, duration: 0.3, ease: "bounce.out" })
-    .fromTo(shake, { size: 0.16 }, { size: 0, duration: 0.7, ease: "power2.out" }, 0);
+    .fromTo(number, { y: 0 }, { y: innerHeight * 0.11, duration: 0.55, ease: "power2.inOut" }, 0);
 }
 
 /** The broken pieces fly back, and both sides reach the same score. */
@@ -523,8 +508,7 @@ function healGlass() {
   write();
   glass.heal(seconds + 0.5);
   gsap.timeline({ id: "glass", delay: 1.9 })
-    .to(score, { left: 0.93, right: 0.93, duration: 0.6, onUpdate: write })
-    .fromTo(numbers, { scale: 1 }, { scale: 1.35, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, 0.55);
+    .to(score, { left: 0.93, right: 0.93, duration: 0.6, onUpdate: write });
 }
 
 /** Leave the inside of the phone: start at the pocket and pull the camera back. */
@@ -538,17 +522,18 @@ function leavePhone() {
     Object.assign(view, { x: -0.6, y: 1.75, z: 9.6, lookX: -0.55, lookY: 1.5, lookZ: 0 });
     dive.amount = 0.97;
   }
-  gsap.to(dive, { amount: 0, duration: 1.4, ease: "power3.out", overwrite: true });
+  gsap.killTweensOf(dive);
+  dive.amount = 0;
 }
 
 gsap.config({ nullTargetWarn: false });      // some steps have no paragraph
 
 /** Words rise one after another, the marked words get their black box, and scores count to their value. */
 function animateWords() {
-  const heading = byId("copy").querySelector("h2, h1:not([data-ride])");
+  const heading = byId("copy").querySelector("h1, h2");
   if (heading) {
     const { words } = SplitText.create(heading, { type: "words" });
-    gsap.from(words, { yPercent: 90, rotation: 7, scale: 0.7, opacity: 0, transformOrigin: "0 100%", duration: 0.65, ease: "back.out(1.6)", stagger: 0.055 });
+    gsap.from(words, { yPercent: 40, opacity: 0, duration: 0.45, ease: "power3.out", stagger: 0.04 });
   }
   const marked = byId("copy").querySelector("em");
   if (!marked) return;
@@ -561,12 +546,7 @@ function animateWords() {
 }
 
 function go(part, step = 0) {
-  if (part !== current.part && !calm) {
-    gsap.timeline({ defaults: { overwrite: "auto" } })
-      .to(swing, { angle: part % 2 ? 0.6 : -0.6, duration: 0.7, ease: "sine.inOut" })
-      .to(swing, { angle: 0, duration: 1.1, ease: "power2.inOut" });
-  }
-  for (const name of ["climb", "lane", "ballots", "cubes", "scene"]) gsap.getById(name)?.kill();
+  for (const name of ["climb", "ballots", "cubes", "scene"]) gsap.getById(name)?.kill();
   setLight(LIGHT.rings);
   current = { part, step };
   const shown = STORY[part].steps[step];
@@ -577,10 +557,9 @@ function go(part, step = 0) {
   setLabels([]);
   byId("activities").hidden = byId("recordings").hidden = true;
   byId("copy").innerHTML = shown.text;
-  riding.attach(byId("copy"));
   VIEWS[shown.view](shown);
   animateWords();
-  gsap.fromTo("#copy > p, #copy > div:not([data-ride])", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", stagger: 0.09 });
+  gsap.fromTo("#copy > p, #copy > div:not(.activity)", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", stagger: 0.09 });
   [...byId("progress").children].forEach((button, i) => (i === part ? button.setAttribute("aria-current", "step") : button.removeAttribute("aria-current")));
   history.replaceState(null, "", `#${part + 1}.${step + 1}`);
   tell();
@@ -642,10 +621,7 @@ addEventListener("keydown", (event) => {
 channel.onmessage = ({ data }) => (data.key ? press(data.key) : data.ask && tell());
 
 // ---------- Drawing ----------
-const pointer = { x: 0, y: 0 };
-const swing = { angle: 0 };      // the camera flies in an arc between two parts
 const pocket = new THREE.Vector3(), look = new THREE.Vector3();
-addEventListener("pointermove", (event) => { pointer.x = event.clientX / innerWidth - 0.5; pointer.y = event.clientY / innerHeight - 0.5; });
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -663,18 +639,17 @@ function draw(delta) {
   player.advance(delta);
   three.forEach((item) => item.player.advance(delta));
   lanePlayers.forEach((item) => item.advance(delta));
-  for (const actor of cast) if (actor.root.visible) actor.update(delta, seconds);
-  for (const arrow of arrows) arrow.rotation.y += delta * 0.9 * arrow.userData.direction;
-  for (const arrow of climbs) arrow.position.y = 1.5 + arrow.userData.direction * 0.35 * ((seconds * 0.8) % 1);
+  for (const actor of cast) if (actor.root.visible) actor.update(delta);
+  for (const arrow of arrows) arrow.rotation.y += delta * 0.4 * arrow.userData.direction;
   if (shown === "replay" || shown === "failure") replay.update();
-  hero.update(delta, seconds);
+  hero.update(delta);
   warehouse.update(delta, seconds);
   if (twin.root.visible) {
     // The second person is an exact mirror image of the first.
     twin.phase = hero.phase;
     twin.root.position.set(-hero.root.position.x, 0, hero.root.position.z);
     twin.root.scale.set(-hero.root.scale.x, hero.root.scale.y, hero.root.scale.z);
-    twin.update(0, seconds);
+    twin.update(0);
   }
   boxes.update(seconds);
   crowd.update(seconds);
@@ -683,9 +658,8 @@ function draw(delta) {
   stream.update(hero.person.phone, bigPhone.group, seconds);
   inside.update(seconds);
   glass.update(seconds);
-  riding.update((i) => player.read(i), hero.weights, seconds, calm);
-  const drift = calm ? 0 : 1;
-  camera.position.set(view.x + shake.size * Math.sin(seconds * 71) + drift * (Math.sin(seconds * 0.25) * 0.18 + pointer.x * 0.5), view.y + drift * (Math.sin(seconds * 0.2) * 0.06 - pointer.y * 0.25), view.z);
+  // The camera stands still between moves, so every word stays easy to read.
+  camera.position.set(view.x, view.y, view.z);
   look.set(view.lookX, view.lookY, view.lookZ);
   if (dive.amount > 0.001) {
     hero.person.phone.getWorldPosition(pocket);
@@ -693,10 +667,9 @@ function draw(delta) {
     pocket.z += 0.28;
     camera.position.lerp(pocket, dive.amount);
   }
-  if (swing.angle) camera.position.sub(look).applyAxisAngle(THREE.Object3D.DEFAULT_UP, swing.angle).add(look);
   camera.lookAt(look);
   camera.updateMatrixWorld();
-  rings.update((i) => player.read(i), hero.person.phone, camera);
+  rings.update((i) => player.read(i), hero.root, camera);
   placeLabels();
   renderer.render(scene, camera);
 }

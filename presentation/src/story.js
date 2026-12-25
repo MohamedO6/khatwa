@@ -3,9 +3,9 @@
 export const STORY = [
   {
     title: "Opening", seconds: 28,
-    notes: "Good afternoon. Every one of you has a phone in your pocket, and right now it feels how you move. Can classical machine learning tell what you are doing? These are the six activities, and in front of each person is a real recording from one of our phones. Inside it are nine real signals: acceleration, rotation and gravity.",
+    notes: "Good afternoon. This is Khatwa. In Arabic it means one step. The phone in your pocket feels every step you take. Can classical machine learning tell what you are doing? These are the six activities, and in front of each person is a real recording from one of our phones. Inside it are nine real signals: acceleration, rotation and gravity.",
     steps: [
-      { view: "person", text: `<h1 data-ride>Your phone knows what you are doing</h1><div class="credits"><p class="team">Mohamed Tamer, Omar Ihab, Mazen Adel, Omar Elsayed</p><p class="team">CIE 317 Machine Learning, Zewail City for Science and Technology</p></div>` },
+      { view: "person", text: `<h1 class="brand">Khatwa</h1><h2>Your phone knows what you are doing</h2><div class="credits"><p class="team">Mohamed Tamer, Omar Ihab, Mazen Adel, Omar Elsayed</p><p class="team">CIE 317 Machine Learning, Zewail City for Science and Technology</p></div>` },
       { view: "inside", text: `<h2>Inside your pocket, your phone feels you move <em>50 times every second</em></h2>` }],
   },
   {
@@ -48,7 +48,7 @@ export const STORY = [
     steps: [
       { view: "before", text: `<h2>New model, public data only: <em>0.67</em></h2>` },
       { view: "after", text: `<h2>After adding our own recordings: <em data-from="0.67">0.93</em></h2>` },
-      { view: "climb", text: `<h2>More people, <em>better average</em></h2><p class="low">Average of the four tested people. Our fifth person's data is left out here: 0.92, not 0.93.</p>` },
+      { view: "climb", text: `<h2>More people, <em>better average</em></h2><p class="low">Average of the four tested people, without our fifth person's data.</p>` },
     ],
   },
   {
@@ -61,16 +61,16 @@ export const STORY = [
   },
   {
     title: "What it can do", seconds: 36,
-    notes: "So what can you do with this? Imagine a gang that kidnapped someone. Nobody wants to watch a camera all night, so they watch his phone. Then he stands up, and a few seconds later the alarm rings. Good luck catching him. But the same idea has a much better job: a patient at home after leg surgery. He stands up, he walks, and his family knows, with no camera in his room.",
+    notes: "So what can you do with this? Imagine a gang that kidnapped someone. Nobody wants to watch a camera all night, so they watch his phone. Then he stands up, and a few seconds later the alarm rings. Good luck catching him. But the same idea has a much better job: a patient at home after leg surgery. He stands up, he takes his first step, his khatwa, and his family knows, with no camera in his room.",
     steps: [
       { view: "guarded", text: `<h2>Nobody is watching him. <em>His phone is</em></h2><p class="low">Acted scene</p>` },
       { view: "escape", text: `<h2>He breaks free. <em>The alarm rings</em></h2><p class="low">Acted scene</p>` },
-      { view: "care", text: `<h2>Same gang, <em>better job</em></h2><p class="line">Grandpa gets up after surgery. The family knows, with no camera.</p><p class="low">Acted scene. The app is a student prototype, not a medical device.</p>` },
+      { view: "care", text: `<h2>Same gang, <em>better job</em></h2><p class="line">Grandpa takes his first step. His family knows.</p><p class="low">Acted scene. The app is a student prototype, not a medical device.</p>` },
     ],
   },
   {
     title: "Ending", seconds: 24,
-    notes: "We tested only four people, the dark figures here, and we also chose the model using the same four. So 0.93 is probably a little optimistic. The next step is many more people. Our biggest lesson: a high score is where the questions start. Thank you.",
+    notes: "We tested only four people, the dark figures here, and we also chose the model using the same four. So 0.93 is probably a little optimistic. The next step is many more people. Our biggest lesson: a high score is where the questions start. This was our first khatwa. Thank you.",
     steps: [{ view: "end", text: `<h1>A high score is where the questions start</h1><p>Four people tested so far. Many more next.</p><p class="team">Thank you. What would you like to ask?</p>` }],
   },
 ];

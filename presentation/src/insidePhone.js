@@ -50,11 +50,10 @@ export class InsidePhone {
         void main() {
           int line = int(position.y + 0.5);
           float along = position.x;
-          float value = read(along * 420.0 + time * 50.0, line);
+          float value = read(along * 420.0 + time * 20.0, line);
           float group = floor(position.y / 3.0), axis = mod(position.y, 3.0) - 1.0;
           vec3 goal = vec3((along - 0.29) * 15.5, 1.25 - group * 1.8 - axis * 0.42 + value * 0.42, -axis * 0.5);
           goal.yz += position.z * vec2(0.34, 1.1);
-          goal.y += 0.03 * sin(time * 2.0 + along * 40.0 + position.y);
           float arrive = smoothstep(0.0, 1.0, clamp(form * 1.7 - along * 0.7, 0.0, 1.0));
           float swirl = (1.0 - arrive) * 2.2 + time * 0.1 * (1.0 - arrive);
           vec3 far = vec3(scatter.x * cos(swirl) - scatter.z * sin(swirl), scatter.y, scatter.x * sin(swirl) + scatter.z * cos(swirl));

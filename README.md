@@ -1,6 +1,8 @@
-# Your phone knows what you are doing
+# Khatwa: your phone knows what you are doing
 
-A course project for CIE 317 Machine Learning at Zewail City for Science and Technology, by Mohamed Tamer, Omar Ihab, Mazen Adel and Omar Elsayed.
+**Open the talk: https://khatwa-rouge.vercel.app**
+
+Khatwa is Arabic for "step". A course project for CIE 317 Machine Learning at Zewail City for Science and Technology, by Mohamed Tamer, Omar Ihab, Mazen Adel and Omar Elsayed.
 
 A phone in the pocket recognizes six activities (walking, jogging, going up, going down, sitting, standing) with classical machine learning. This repository has two parts:
 

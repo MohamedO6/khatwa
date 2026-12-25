@@ -65,9 +65,9 @@ export class Actor {
     if (id !== "sit" && id !== "std") gsap.to(this, { stepsPerSecond, duration, overwrite: "auto" });
   }
 
-  update(delta, time) {
+  update(delta) {
     this.phase = (this.phase + (delta * this.stepsPerSecond) / 2) % 1;
-    this.person.update(this.weights, this.phase, time);
+    this.person.update(this.weights, this.phase);
     const { ups, dws, sit } = this.weights;
     const amount = Math.max(ups, dws);
     const id = dws > ups ? "dws" : "ups";

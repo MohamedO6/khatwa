@@ -4,7 +4,7 @@
 * { box-sizing: border-box; margin: 0; }
 :root { --ink: #0d0a12; --display: "Big Shoulders Variable"; --display-weight: 900; --display-size: 1.32; --display-line: 0.92; --display-space: -0.005em; --ground: #ffc21a; --width: 100; --edge: clamp(20px, 5vw, 96px); }
 html, body { height: 100%; overflow: hidden; }
-body { background: var(--ground); color: var(--ink); font: 600 clamp(18px, 2.05vw, 42px)/1.35 "Archivo Variable", sans-serif; }
+body { background: var(--ground); color: var(--ink); font: 650 clamp(18px, 2.6vw, 54px)/1.3 "Archivo Variable", sans-serif; }
 [hidden] { display: none !important; }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -21,21 +21,21 @@ h2 { line-height: 1.12; }
 #labels b { margin-top: 0.08em; }
 h1 { font-size: calc(clamp(38px, 6.4vw, 132px) * var(--display-size)); max-width: 10.5em; }
 h2 { font-size: calc(clamp(32px, 4.7vw, 96px) * var(--display-size)); max-width: 15em; }
+h1.brand { font-size: calc(clamp(48px, 7.4vw, 160px) * var(--display-size)); }
+#copy .brand + h2 { margin-top: 0.1em; max-width: none; font-size: calc(clamp(28px, 4.2vw, 86px) * var(--display-size)); }
 .activity { font-size: calc(clamp(56px, 8.9vw, 190px) * var(--display-size)); white-space: nowrap; }
 h2 em { font-style: normal; color: #fff; padding: 0 0.12em 0.02em; margin-left: -0.05em; border-radius: 0.08em; white-space: nowrap; background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 / var(--fill, 100%) 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 #copy .line { max-width: none; }
 #copy .low { position: fixed; left: var(--edge); bottom: clamp(48px, 7vh, 80px); max-width: none; }
 #flash { position: fixed; inset: 0; background: #fff; clip-path: circle(0% at 50% 50%); pointer-events: none; }
-[data-ride] .word { display: inline-block; white-space: nowrap; }
-[data-ride] .letter, [data-ride] .letter > span { display: inline-block; will-change: transform; }
 #labels .on-bar { color: #fff; }
 #labels b { transform-origin: 50% 100%; }
 .team { font-weight: 750; max-width: none !important; }
 
-#labels span { position: fixed; left: 0; top: 0; text-align: center; font-weight: 750; line-height: 1.1; white-space: nowrap; font-size: clamp(14px, 2vw, 42px); }
-#labels b { display: block; font-size: calc(1.7em * var(--display-size)); }
-#labels .wall { font-size: clamp(16px, 2.1vw, 44px); }
-#labels .wall b { font-size: calc(1.9em * var(--display-size)); }
+#labels span { position: fixed; left: 0; top: 0; text-align: center; font-weight: 750; line-height: 1.1; white-space: nowrap; font-size: clamp(14px, 2.6vw, 54px); }
+#labels b { display: block; font-size: calc(1.35em * var(--display-size)); }
+#labels .wall { font-size: clamp(16px, 2.6vw, 54px); }
+#labels .wall b { font-size: calc(1.55em * var(--display-size)); }
 #labels .name { font: 900 clamp(24px, 3.6vw, 76px)/1 var(--display); }
 #labels .sensor { font: 900 clamp(22px, 3vw, 64px)/1 var(--display); }
 #labels .sensor-0 { color: #c9260a; }
@@ -43,16 +43,16 @@ h2 em { font-style: normal; color: #fff; padding: 0 0.12em 0.02em; margin-left: 
 #labels .sensor-2 { color: #5a28d6; }
 #copy strong { display: inline-block; font: 900 clamp(30px, 4.6vw, 96px)/1 var(--display); padding: 0.06em 0.2em 0.1em; margin-right: 0.35em; border-radius: 0.08em; background: var(--ink); color: #fff; transform: rotate(-3deg); vertical-align: middle; }
 #copy strong.wrong { background: #fff; color: #c00d0d; outline: 0.07em solid #c00d0d; }
-#labels .big { font-size: clamp(18px, 2vw, 40px); }
-#labels .big b { font-size: calc(3em * var(--display-size)); }
+#labels .big { font-size: clamp(18px, 2.6vw, 54px); }
+#labels .big b { font-size: calc(2.4em * var(--display-size)); }
 #labels .shock { font-size: clamp(50px, 7vw, 150px); color: #c00d0d; }
 
-#activities { position: fixed; left: var(--edge); bottom: clamp(38px, 8vh, 90px); display: flex; flex-wrap: wrap; gap: 0.2em 1.1em; font-size: clamp(18px, 2vw, 40px); font-weight: 650; }
+#activities { position: fixed; left: var(--edge); bottom: clamp(38px, 8vh, 90px); display: flex; flex-wrap: wrap; gap: 0.2em 1.1em; font-size: clamp(18px, 2.6vw, 54px); font-weight: 700; }
 #activities button { padding: 0.15em 0; border-bottom: 0.16em solid transparent; }
 #activities button:hover { border-color: rgb(13 10 18 / 0.35); }
 #activities button[aria-pressed="true"] { font-weight: 850; border-color: var(--ink); }
 
-#recordings { position: fixed; right: var(--edge); top: clamp(20px, 6vh, 72px); display: flex; gap: 0.9em; font-size: clamp(18px, 2vw, 40px); font-weight: 650; }
+#recordings { position: fixed; right: var(--edge); top: clamp(20px, 6vh, 72px); display: flex; gap: 0.9em; font-size: clamp(18px, 2.6vw, 54px); font-weight: 700; }
 #recordings button { padding: 0.1em 0; border-bottom: 0.16em solid transparent; }
 #recordings button[aria-pressed="true"] { font-weight: 850; border-color: var(--ink); }
 
@@ -80,7 +80,9 @@ h2 em { font-style: normal; color: #fff; padding: 0 0.12em 0.02em; margin-left: 
 
 @media (max-width: 700px) {
   h2 em { white-space: normal; }
-  .activity { font-size: 17vw; }
+  h1.brand { font-size: calc(clamp(48px, 7.4vw, 160px) * var(--display-size)); }
+#copy .brand + h2 { margin-top: 0.1em; max-width: none; font-size: calc(clamp(28px, 4.2vw, 86px) * var(--display-size)); }
+.activity { font-size: 17vw; }
   #labels span { font-size: 12px; }
   #recordings { top: auto; bottom: 150px; left: var(--edge); right: auto; }
 }
@@ -92,9 +94,9 @@ h2 em { font-style: normal; color: #fff; padding: 0 0.12em 0.02em; margin-left: 
 #connect input:focus-visible { outline: 5px solid var(--ink); outline-offset: 4px; }
 #connect button, #guard { font-weight: 800; color: #fff; background: var(--ink); padding: 0.45em 0.9em; border-radius: 0.3em; }
 #problem { max-width: 24em; }
-#guard { position: fixed; right: var(--edge); top: clamp(14px, 2.6vh, 34px); font-size: clamp(15px, 1.35vw, 28px); }
+#guard { position: fixed; right: var(--edge); top: clamp(14px, 2.6vh, 34px); font-size: clamp(16px, 1.9vw, 40px); }
 #guard[aria-pressed="true"] { background: #fff; color: #c00d0d; box-shadow: inset 0 0 0 4px #c00d0d; }
-#goals { position: fixed; left: var(--edge); right: var(--edge); bottom: clamp(56px, 9.5vh, 100px); display: flex; flex-wrap: wrap; align-items: end; gap: 0.4em 2.4em; font-size: clamp(16px, 1.7vw, 34px); }
+#goals { position: fixed; left: var(--edge); right: var(--edge); bottom: clamp(56px, 9.5vh, 100px); display: flex; flex-wrap: wrap; align-items: end; gap: 0.4em 2.4em; font-size: clamp(16px, 2.1vw, 44px); }
 #goals b { font: 900 1.6em/1 var(--display); }
 #goals .bar { height: 0.55em; width: 13em; background: #fff; border-radius: 0.3em; overflow: hidden; margin-top: 0.2em; }
 #goals .bar i { display: block; height: 100%; background: var(--ink); }
