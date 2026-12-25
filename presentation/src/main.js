@@ -215,7 +215,7 @@ const VIEWS = {
     lanes.show(-2.4);
     const turns = { jog: -0.75, ups: 1.15, dws: -1.15, sit: -0.8, std: -0.9 };
     ACTIVITIES.forEach(({ id }, i) => { if (i) placeCast(i, id, Lanes.x(i), 0, 0, { scale: turns[id] === 1.15 || turns[id] === -1.15 ? 0.82 : 1, turn: turns[id] }); });
-    moveCamera(0, 2.1, 10.6, 0, 1.62);
+    moveCamera(0, 2.1, 10.6, 0, 1.38);
     boxes.show(laneWake, seconds);
   },
   explore() {
@@ -308,7 +308,7 @@ const VIEWS = {
       setGround("#ffffff");
       gsap.getTweensOf(scene.background).forEach((tween) => tween.progress(1));
       moveCamera(-1.6, InsidePhone.HEIGHT + 1.3, 15, 0, InsidePhone.HEIGHT + 0.75, 0, 3.4);
-      setLabels(["Acceleration", "Rotation", "Gravity"].map((name, i) => ({ html: name, x: -6.0, y: InsidePhone.HEIGHT + 1.35 - i * 1.8, className: `sensor sensor-${i}` })), 2.2);
+      setLabels(["Acceleration", "Rotation", "Gravity"].map((name, i) => ({ html: name, x: -5.75, y: InsidePhone.HEIGHT + 1.35 - i * 1.8, className: `sensor sensor-${i}` })), 2.2);
     };
     gsap.timeline({ id: "dive" })
       .to(dive, { amount: 1, duration: 1.5, ease: "power3.in" })

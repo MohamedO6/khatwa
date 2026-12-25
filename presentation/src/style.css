@@ -14,7 +14,9 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 5px; borde
 #copy > * + * { margin-top: 0.5em; }
 #copy p { max-width: 34ch; }
 #copy .activity + p { max-width: none; margin-top: 1.05em; }
-#copy .credits { position: fixed; left: var(--edge); bottom: clamp(48px, 7vh, 80px); }
+/* The names stand on white, so the six colours and the signal never run behind them. */
+#copy .credits { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.35em var(--edge) clamp(40px, 6vh, 72px); background: #fff; line-height: 1.2; }
+#copy .credits .names { font-size: clamp(20px, 3.05vw, 64px); font-weight: 850; }
 h1, h2, .activity, #labels b { font-family: var(--display), sans-serif; font-weight: var(--display-weight); line-height: var(--display-line); letter-spacing: var(--display-space); }
 h1, h2 { text-wrap: balance; }
 h2 { line-height: 1.12; }
@@ -37,7 +39,7 @@ h2 em { font-style: normal; color: #fff; padding: 0 0.12em 0.02em; margin-left: 
 #labels .wall { font-size: clamp(16px, 2.6vw, 54px); }
 #labels .wall b { font-size: calc(1.55em * var(--display-size)); }
 #labels .name { font: 900 clamp(24px, 3.6vw, 76px)/1 var(--display); }
-#labels .sensor { font: 900 clamp(22px, 3vw, 64px)/1 var(--display); }
+#labels .sensor { font: 900 clamp(22px, 2.7vw, 58px)/1 var(--display); }
 #labels .sensor-0 { color: #c9260a; }
 #labels .sensor-1 { color: #0672b4; }
 #labels .sensor-2 { color: #5a28d6; }

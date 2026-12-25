@@ -5,7 +5,7 @@ export const STORY = [
     title: "Opening", seconds: 28,
     notes: "Good afternoon. This is Khatwa. In Arabic it means one step. The phone in your pocket feels every step you take. Can classical machine learning tell what you are doing? These are the six activities, and in front of each person is a real recording from one of our phones. Inside it are nine real signals: acceleration, rotation and gravity.",
     steps: [
-      { view: "person", text: `<h1 class="brand">Khatwa</h1><h2>Your phone knows what you are doing</h2><div class="credits"><p class="team">Mohamed Tamer, Omar Ihab, Mazen Adel, Omar Elsayed</p><p class="team">CIE 317 Machine Learning, Zewail City for Science and Technology</p></div>` },
+      { view: "person", text: `<h1 class="brand">Khatwa</h1><h2>Your phone knows what you are doing</h2><div class="credits"><p class="team names">Mohamed Tamer, Omar Ihab, Mazen Adel, Omar Elsayed</p><p class="team">CIE 317 Machine Learning, Zewail City for Science and Technology</p></div>` },
       { view: "inside", text: `<h2>Inside your pocket, your phone feels you move <em>50 times every second</em></h2>` }],
   },
   {
