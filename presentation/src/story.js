@@ -55,7 +55,7 @@ export const STORY = [
   },
   {
     title: "Making it work", seconds: 32,
-    notes: "Three engineering problems. First, sensors stop. Three of our 63 files had gaps, so our script keeps the longest clean part and never changes the original. Second, speed. One answer takes about 25 milliseconds on a laptop, and a new window comes every 1280. That is one tile out of fifty. Third, the phone app. We wrote the features and the three models again in Java, and compared them with Python on 2384 windows. The answer was the same in 99.3 percent. The app itself has not been tested in a pocket yet.",
+    notes: "Three engineering problems. First, sensors stop. Three of our 63 files had gaps, so our script keeps the longest clean part and never changes the original. Second, speed. One answer takes about 25 milliseconds on a laptop, and a new window comes every 1280. That is one tile out of fifty. Third, the phone app. We wrote the features and the three models again in Java, and compared them with Python on 2384 windows. The answer was the same in 99.3 percent. One of us also tried the app on a phone and it worked, but we have not measured its accuracy there.",
     steps: [{ view: "engineering", text: `<h2>Real phones bring <em>real problems</em></h2><p class="line">In files with gaps, we keep only the longest clean part.</p>` }],
   },
   {
