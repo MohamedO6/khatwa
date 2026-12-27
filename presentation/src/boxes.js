@@ -271,6 +271,64 @@ export function votes(choices) {
   return layout;
 }
 
+/** Least squares weights of AR(4): each value is predicted from the four before it. */
+export function fitAR(values, order = 4) {
+  const rows = values.slice(order).map((_, i) => Array.from({ length: order }, (_, k) => values[i + order - 1 - k]));
+  // Normal equations, solved by Gauss-Jordan elimination.
+  const system = Array.from({ length: order }, (_, a) => [
+    ...Array.from({ length: order }, (_, b) => rows.reduce((sum, row) => sum + row[a] * row[b], 0)),
+    rows.reduce((sum, row, i) => sum + row[a] * values[i + order], 0)]);
+  for (let pivot = 0; pivot < order; pivot++) {
+    const size = system[pivot][pivot];
+    system[pivot] = system[pivot].map((value) => value / size);
+    system.forEach((row, r) => { if (r !== pivot) { const times = row[pivot]; system[r] = row.map((value, c) => value - times * system[pivot][c]); } });
+  }
+  return system.map((row) => row[order]);
+}
+
+/** Two rows of real readings: the signal (AR) and its changes (ARIMA). The last four are dark and the guess is blue. */
+export function predictions(signal) {
+  const shown = 30, step = 0.235, left = -2.55, first = 8;
+  const mean = signal.reduce((sum, value) => sum + value, 0) / signal.length;
+  const level = signal.map((value) => value - mean), change = level.slice(1).map((value, i) => value - level[i]);
+  // Show the liveliest stretch, so the step is easy to see.
+  const moved = (at) => change.slice(at, at + shown - 6).reduce((sum, value) => sum + Math.abs(value), 0);
+  const start = Array.from({ length: signal.length - shown - 10 }, (_, i) => i + 6).reduce((best, at) => (moved(at) > moved(best) ? at : best));
+  const rows = [{ values: level, y: 1.95 }, { values: change, y: 0.3 }].map(({ values, y }) => {
+    const weights = fitAR(values), part = values.slice(start, start + shown), tall = 0.72 / Math.max(...part.map(Math.abs));
+    return { y, tall, part, guess: (i) => weights.reduce((sum, weight, k) => sum + weight * values[start + i - 1 - k], 0) };
+  });
+  const past = new THREE.Color("#ffffff"), guessColor = new THREE.Color("#0a84d6");
+  const layout = (boxes, time) => {
+    const next = first + (Math.floor((time - boxes.started) / 0.45) % (shown - first));
+    let i = 0;
+    const bar = (place, y, height, color, z = 0) => { boxes.set(i, left + place * step, y + height / 2, z, step * 0.8, Math.max(0.03, Math.abs(height)), 0.24, color); boxes.delay[i++] = place / shown; };
+    for (const { y, tall, part, guess } of rows) {
+      for (let place = 0; place < next; place++) bar(place, y, part[place] * tall, place >= next - 4 ? inkColor : past);
+      bar(next, y, guess(next) * tall, guessColor);
+    }
+    boxes.hideFrom(i);
+  };
+  layout.live = true;
+  return layout;
+}
+
+/** Groups of tiles. A few tiles in each group are dark. */
+export function tileGroups(groups) {
+  const layout = (boxes) => {
+    let i = 0;
+    groups.forEach(({ x, across, up, dark, size }, group) => {
+      for (let k = 0; k < across * up; k++, i++) {
+        const marked = k < dark;
+        boxes.set(i, x + ((k % across) - (across - 1) / 2) * size, 0.15 + (up - 0.5 - Math.floor(k / across)) * size, marked ? 0.12 : 0, size * 0.86, size * 0.86, marked ? 0.4 : 0.12, marked ? inkColor : new THREE.Color("#ffffff"));
+        boxes.delay[i] = (group + k / (across * up)) / groups.length;
+      }
+    });
+    boxes.hideFrom(i);
+  };
+  return layout;
+}
+
 export function nothing() {
   const layout = (boxes) => boxes.hideFrom(0);
   return layout;

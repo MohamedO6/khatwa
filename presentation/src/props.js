@@ -312,3 +312,41 @@ export function climbArrow(direction, color) {
   mesh.userData.direction = direction;
   return mesh;
 }
+
+/** Three phones at different angles. The white arrow turns with the phone, and the dark arrow always points down. */
+export class GravityPhones {
+  constructor() {
+    this.group = new THREE.Group();
+    this.group.visible = false;
+    const dark = new THREE.MeshStandardMaterial({ color: "#0d0a12", roughness: 0.5 }), white = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.5 });
+    const arrow = (material, length) => {
+      const shape = new THREE.Group();
+      const line = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, length - 0.3, 20), material), head = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 28), material);
+      line.position.y = (length - 0.3) / 2;
+      head.position.y = length - 0.16;
+      line.castShadow = head.castShadow = true;
+      shape.add(line, head);
+      return shape;
+    };
+    this.phones = [-3, 0, 3].map((x) => {
+      const phone = new THREE.Group();
+      const body = new THREE.Mesh(new RoundedBoxGeometry(0.72, 1.4, 0.12, 5, 0.06), dark), screen = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.28), new THREE.MeshBasicMaterial({ color: "#ffc21a" }));
+      body.castShadow = true;
+      screen.position.z = 0.062;
+      const up = arrow(white, 1.35);
+      up.position.z = 0.16;
+      phone.add(body, screen, up);
+      phone.position.set(x, 1.45, 0);
+      const down = arrow(dark, 1.35);
+      down.rotation.z = Math.PI;
+      down.position.set(x, 1.45, 0.3);
+      this.group.add(phone, down);
+      return phone;
+    });
+  }
+
+  update(time) {
+    if (!this.group.visible) return;
+    this.phones.forEach((phone, i) => { phone.rotation.z = [0.45, -0.95, 2.2][i] + 0.35 * Math.sin(time * 0.9 + i * 2); });
+  }
+}

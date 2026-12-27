@@ -4,11 +4,11 @@ import { SplitText } from "gsap/SplitText";
 import "./style.css";
 import { ACTIVITIES, NEUTRAL, indexOf } from "./activities.js";
 import { BACKUP } from "./backup.js";
-import { WINDOW, colorOf, featureGrid, inkColor, nothing, threeWakes, votes, wake, wall, boxText, columns, columnX, COLUMN, ROW, laneWakes } from "./boxes.js";
+import { WINDOW, colorOf, featureGrid, inkColor, nothing, predictions, tileGroups, threeWakes, votes, wake, wall, boxText, columns, columnX, COLUMN, ROW, laneWakes } from "./boxes.js";
 import { InsidePhone } from "./insidePhone.js";
 import { Glass } from "./glass.js";
 import { Actor, bounce, boxes, camera, floor, renderer, scene, view } from "./stage.js";
-import { BigPhone, Ballots, Crowd, LIGHT, Lanes, Rings, Stream, Strips, climbArrow, turningArrow } from "./props.js";
+import { BigPhone, Ballots, Crowd, LIGHT, Lanes, Rings, Stream, Strips, GravityPhones, climbArrow, turningArrow } from "./props.js";
 import { beep, toggleSound } from "./sound.js";
 import { warehouse } from "./warehouse.js";
 import { STORY } from "./story.js";
@@ -38,9 +38,10 @@ const arrows = [turningArrow(1, "#0d0a12"), turningArrow(-1, "#ffffff")];
 const climbs = [climbArrow(1, "#0d0a12"), climbArrow(-1, "#ffffff")];
 const strips = new Strips();
 const ballots = new Ballots();
+const gravityPhones = new GravityPhones();
 hero.person.head.add(warehouse.beard);
 hero.person.group.add(warehouse.stick);
-scene.add(strips.group, ballots.group);
+scene.add(strips.group, ballots.group, gravityPhones.group);
 scene.add(rings.mesh, lanes.group, bigPhone.group, stream.mesh, crowd.group, ...arrows, ...climbs);
 const cast = ACTIVITIES.map(({ id }) => {       // six more people, one for each activity
   const actor = new Actor();
@@ -146,7 +147,7 @@ function clearProps() {
   hero.person.raise = 0;
   for (const { root } of cast) root.visible = false;
   for (const arrow of [...arrows, ...climbs]) arrow.visible = false;
-  strips.group.visible = ballots.group.visible = lanes.group.visible = bigPhone.group.visible = crowd.group.visible = false;
+  gravityPhones.group.visible = strips.group.visible = ballots.group.visible = lanes.group.visible = bigPhone.group.visible = crowd.group.visible = false;
 }
 
 function setLight(shape) { rings.uniforms.shape.value = shape; }
@@ -264,6 +265,35 @@ const VIEWS = {
     boxes.show(wake((i) => player.read(i), inkColor, () => 3.9), seconds, { duration: 0.6, spread: 0.4 });
     gsap.timeline({ id: "cubes" }).add(() => boxes.show(layout, seconds, { duration: 0.9, spread: 1.5 }), 1.5);
     setLabels(layout.summary.map(({ x, text }) => ({ html: text, x, y: 0.02, z: 0.3, className: "wall" })), 2.4);
+  },
+  predict() {
+    setGround(ACTIVITIES[indexOf("wlk")].ground);
+    setLight(LIGHT.rise);
+    placeHero(0, 0, { visible: false });
+    floor.visible = false;
+    moveCamera(-0.25, 1.75, 10.6, -0.25, 1.62);
+    boxes.show(predictions(find("P05", "wlk").signal.slice(0, WINDOW)), seconds, { duration: 0.6 });
+    setLabels([{ html: "AR(4)", x: -3.95, y: 2.1, className: "sensor" }, { html: "ARIMA(4,1,0)", x: -3.95, y: 0.45, className: "sensor" }]);
+  },
+  gravity() {
+    setGround(ACTIVITIES[indexOf("ups")].ground);
+    setLight(LIGHT.rise);
+    placeHero(0, 0, { visible: false });
+    boxes.show(nothing(), seconds, { duration: 0.5 });
+    moveCamera(0, 1.75, 10.6, 0, 1.62);
+    gravityPhones.group.visible = true;
+  },
+  engineering() {
+    setGround(ACTIVITIES[indexOf("sit")].ground);
+    setLight(LIGHT.rise);
+    placeHero(0, 0, { visible: false });
+    moveCamera(0, 1.9, 10.6, 0, 1.55);
+    boxes.show(tileGroups([
+      { x: -3.35, across: 9, up: 7, dark: 3, size: 0.26 },        // 3 of our 63 recordings had sensor gaps
+      { x: 0, across: 10, up: 5, dark: 1, size: 0.27 },           // 25 ms of the 1280 ms between two windows
+      { x: 3.35, across: 15, up: 10, dark: 1, size: 0.18 },       // 17 of 2384 windows differ
+    ]), seconds, { duration: 0.9, spread: 1.4 });
+    setLabels([["Files with gaps", "3 of 63"], ["Time per answer", "25 ms"], ["App matches Python", "99.3%"]].map(([name, value], i) => ({ html: `${name}<b>${value}</b>`, x: (i - 1) * 3.35, y: 0.02, z: 0.3, className: "wall" })), 1.4);
   },
   votes() {
     const choices = ["svm", "trees", "logistic"].map((model) => indexOf(example.votes[model]));
@@ -644,6 +674,7 @@ function draw(delta) {
   if (shown === "replay" || shown === "failure") replay.update();
   hero.update(delta);
   warehouse.update(delta, seconds);
+  gravityPhones.update(seconds);
   if (twin.root.visible) {
     // The second person is an exact mirror image of the first.
     twin.phase = hero.phase;

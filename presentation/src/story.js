@@ -1,5 +1,5 @@
 // What each part of the talk says, what the stage shows, and what the speaker can say.
-// The numbers come from the report (macro-F1, people left out of training). Total: 5 minutes.
+// The numbers come from the report (macro-F1, people left out of training). Total: about 6.5 minutes, which leaves 1.5 for the challenge.
 export const STORY = [
   {
     title: "Opening", seconds: 28,
@@ -26,10 +26,12 @@ export const STORY = [
     ],
   },
   {
-    title: "The final model", seconds: 28,
-    notes: "So we built a better model. Each window of five seconds becomes 323 numbers. They describe size, rhythm, shape, and how each sample depends on the ones before it: that is AR and ARIMA. Then three classical models vote. In this real example, the SVM said down. The other two said up, and the vote was right.",
+    title: "The final model", seconds: 92,
+    notes: "So we built a better model. Each window of five seconds holds several complete steps, and it becomes 323 numbers: size, rhythm, shape, AR and ARIMA. [Next] What is AR? We guess each reading from the four before it. The four weights describe the rhythm of the movement, and they become features. ARIMA does the same on the change between readings, so slow drift goes away and the fast part of each step stays. Did they help? Without them we score 0.924, with them 0.935. That is about one point, so it may be chance, and we say so. [Next] What helped most is gravity. The phone turns in the pocket, so its own axes turn too. Gravity always points down, so we measure the movement up and down, and sideways, from gravity. Without this group the score falls to 0.887. [Next] Then three classical models vote. In this real example, the SVM said down. The other two said up, and the vote was right.",
     steps: [
       { view: "features", text: `<h2>Five seconds become <em data-from="0">323</em> numbers</h2>` },
+      { view: "predict", text: `<h2>Four readings guess <em>the next one</em></h2><p class="line">Black: the last four. Blue: the guess. ARIMA uses the changes.</p><p class="low">Without AR and ARIMA: 0.924. With them: 0.935. A small gain.</p>` },
+      { view: "gravity", text: `<h2>The phone turns. <em>Gravity does not</em></h2><p class="line">White: the phone's own up. Black: gravity.</p><p class="low">Without gravity features: 0.887. With them: 0.935.</p>` },
       { view: "votes", text: `<h2>Then three classical models <em>vote</em></h2>` },
     ],
   },
@@ -50,6 +52,11 @@ export const STORY = [
       { view: "after", text: `<h2>After adding our own recordings: <em data-from="0.67">0.93</em></h2>` },
       { view: "climb", text: `<h2>More people, <em>better average</em></h2><p class="low">Average of the four tested people, without our fifth person's data.</p>` },
     ],
+  },
+  {
+    title: "Making it work", seconds: 32,
+    notes: "Three engineering problems. First, sensors stop. Three of our 63 files had gaps, so our script keeps the longest clean part and never changes the original. Second, speed. One answer takes about 25 milliseconds on a laptop, and a new window comes every 1280. That is one tile out of fifty. Third, the phone app. We wrote the features and the three models again in Java, and compared them with Python on 2384 windows. The answer was the same in 99.3 percent. The app itself has not been tested in a pocket yet.",
+    steps: [{ view: "engineering", text: `<h2>Real phones bring <em>real problems</em></h2><p class="line">In files with gaps, we keep only the longest clean part.</p>` }],
   },
   {
     title: "Replay", seconds: 29,
